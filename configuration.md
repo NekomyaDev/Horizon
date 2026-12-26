@@ -129,7 +129,7 @@ the other right-to-left tags `fa`, `he` and `ur`. Use the bare tag `ar`: a
 region tag such as `ar-SA` gets the right-to-left layout but English labels.
 
 Fixed interface text (headings, labels, dates, message titles) is built in for
-`en`, `zh`, `ru`, and `ar`. Other language tags still get AI-generated content in
+`en`, `zh`, `ru`, `ar`, and `fr`. Other language tags still get AI-generated content in
 that language, but the fixed interface text falls back to English.
 
 For eligible ChatGPT subscribers, [Sign in with ChatGPT](chatgpt.md) provides an
@@ -489,11 +489,28 @@ for validation and fallback rules.
         "repo": "cpython",
         "enabled": true,
         "category": "oss"
+      },
+      {
+        "type": "trending",
+        "since": "weekly",
+        "language": "python",
+        "spoken_language": "zh",
+        "enabled": true,
+        "category": "github-trending",
+        "profile": "tech-news"
       }
     ]
   }
 }
 ```
+
+The `trending` type scrapes the [GitHub Trending](https://github.com/trending) page — GitHub has no public Trending API. All filter fields are optional:
+
+- `since` — chart period: `"daily"` (default), `"weekly"`, or `"monthly"`. It selects which Trending chart is read and is independent of the digest time window.
+- `language` — programming language filter (e.g. `"python"`), matching the language path on the Trending page.
+- `spoken_language` — spoken language, mapped to GitHub's `spoken_language_code` query parameter (e.g. `"zh"`). Omitting both language filters keeps the all-language behavior.
+
+Trending items are snapshots of the live chart: item ids are date-scoped (`github:trending:<YYYY-MM-DD>:<owner>/<repo>`), so a repository that trends on consecutive days re-enters the digest, and the same repository appearing on several configured charts is merged into a single item per digest.
 
 ### Hacker News
 
@@ -590,13 +607,19 @@ Telegram scraping uses the public web preview at `https://t.me/s/<channel>`, so 
 
 ### Twitter
 
-Requires an [Apify](https://apify.com) account. Set `APIFY_TOKEN` in your `.env` file. The free tier includes $5/month of credit, enough for roughly 20,000 tweets.
+Both modes fetch user timelines. Only Apify supports keyword searches and fetching reply text.
+
+- **Apify** (default): requires an [Apify](https://apify.com) account. Set `APIFY_TOKEN` in your `.env` file. Usage counts against your Apify credits.
+- **Playwright** (`"mode": "playwright"`): requires a logged-in X account, but no Apify account or fees. See the [Twitter / X Cookie Guide](twitter-cookies.md). The defaults for `cookie_dir` and `cookie_file_pattern` are `data` and `x_cookies_*.json`, respectively.
+
+Example for Apify:
 
 ```json
 {
   "sources": {
     "twitter": {
       "enabled": true,
+      "mode": "apify",
       "users": ["karpathy", "ylecun"],
       "keywords": ["LLM", "open source"],
       "fetch_limit": 10,
@@ -904,13 +927,14 @@ Webhook notification is optional and disabled unless `webhook.enabled` is `true`
 ```
 
 - `enabled`: Turns webhook delivery on or off. The default is `false`.
-- `url_env`: Environment variable that contains the webhook URL. For example, set `HORIZON_WEBHOOK_URL=https://...` in `.env`.
+- `url_env`: Environment variable that contains the webhook URL. For example, set `HORIZON_WEBHOOK_URL=https://...` in `.env`. If it is missing or empty, Horizon prints a warning and skips the webhook.
 - `delivery`: Controls how messages are sent. Use `summary` for one full message, or `summary_and_items` for one overview message followed by one message per selected item.
 - `overview_position`: Controls where the overview is sent in `summary_and_items` mode. Use `first` for the traditional order, or `last` to send item details in reverse and keep the overview as the newest chat message.
-- `platform`: Optional webhook platform hint. Use `generic` by default, or `feishu` / `lark` to enable platform-specific card rendering.
+- `platform`: Optional webhook platform hint. Use `generic` by default, or `feishu` / `lark` to enable platform-specific card rendering, or `wecom` for WeCom (企业微信) group robot webhooks. With `generic`, a JSON response with a `code` other than `0` or `200`, a non-zero `errcode`, or `"ok": false` counts as a failed delivery, even when the HTTP status is 200.
 - `layout`: Controls the message layout. Use `markdown` for templated Markdown delivery, or `collapsible` with `platform: "feishu"` / `"lark"` for a single Feishu Card JSON 2.0 message with each item in a collapsed panel.
 - `fallback_layout`: Reserved fallback layout for unsupported platform/layout combinations. The current safe fallback is `markdown`.
 - `languages`: Optional webhook-only language filter. Use `["zh"]` or `["en"]` to send only selected languages; use `null` or omit it to send all configured `ai.languages`.
+- `published_url`: Optional template for the published digest URL, for platforms that can link to a hosted digest (WeCom). Supports `#{date}`, `#{language}` and the date parts `#{year}`, `#{month}`, `#{day}`, e.g. `https://example.github.io/Horizon/#{year}/#{month}/#{day}/summary-#{language}.html`. Omit it when the digest is not hosted; WeCom then attaches the uploaded Markdown file to its card instead.
 - `request_body`: Optional request body. If empty, Horizon sends a `GET` request. If provided, Horizon sends a `POST` request.
 - `headers`: Optional custom headers, one `Key: Value` pair per line.
 
@@ -929,6 +953,43 @@ When `request_body` is a JSON object or array, Horizon renders placeholders and 
 - `collapsible`: Currently supported for `platform: "feishu"` or `"lark"`. Horizon ignores `request_body` and builds one Feishu/Lark Card JSON 2.0 message with each item in a collapsed panel.
 
 For platforms without a platform-specific layout, keep `layout: "markdown"` and choose the message count with `delivery`.
+
+### WeCom Group Robot
+
+Set `platform: "wecom"` for a WeCom (企业微信) group robot webhook. With the default `delivery: "summary"`, Horizon checks the rendered Markdown `content` (including the title) against WeCom's 4096-byte UTF-8 limit:
+
+- A digest that fits within 4096 bytes is sent as one Markdown message.
+- A longer digest is sent as **one `template_card`** (`text_notice`) instead of a second message. The card shows the top headlines and a row that opens the full digest:
+  - With `published_url`, that row and the whole-card tap open the hosted digest (e.g. GitHub Pages); no attachment is uploaded.
+  - Without `published_url`, Horizon uploads the Markdown file (`Horizon-<date>-<lang>.md`) to the robot's `upload_media` endpoint (derived from the webhook URL, `type=file`) and lists it in the card as a `type: 2` attachment before sending the card.
+  - WeCom requires `card_action` on every `text_notice` card and rejects an empty URL. Without a hosted digest the card action points at the top headline's URL so the card stays tappable.
+- When `request_body` is omitted, Horizon uses its default WeCom markdown body (`{"msgtype": "markdown", "markdown": {"content": "#{message_title}\n\n#{summary}"}}`).
+- WeCom responses carry `errcode`/`errmsg`; a non-zero `errcode` is reported as a platform failure.
+
+With `delivery: "summary_and_items"`, Horizon sends the overview and individual items in the configured `overview_position` order instead. Each Markdown message must fit the limit on its own; this mode does not switch to a card.
+
+Custom `headers` apply to both the card and the attachment upload. Horizon sets the appropriate `Content-Type` for each request. Dry runs preview the card and planned attachment without uploading anything.
+
+Example (hosted digest, so the card links out):
+
+```json
+{
+  "webhook": {
+    "enabled": true,
+    "url_env": "HORIZON_WEBHOOK_URL",
+    "platform": "wecom",
+    "delivery": "summary",
+    "languages": ["zh"],
+    "published_url": "https://example.github.io/Horizon/#{year}/#{month}/#{day}/summary-#{language}.html",
+    "request_body": {
+      "msgtype": "markdown",
+      "markdown": {"content": "#{message_title}\n\n#{summary}"}
+    }
+  }
+}
+```
+
+Omit `published_url` when the digest is not hosted; the long-digest card then carries the uploaded Markdown attachment instead.
 
 Example `summary_and_items` Markdown delivery config:
 
