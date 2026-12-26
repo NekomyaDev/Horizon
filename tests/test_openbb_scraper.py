@@ -375,15 +375,18 @@ def test_filings_keep_watchlist_route_and_use_filing_date():
     filings = obb.equity.fundamental.filings
     filings.return_value.results = [
         _filing(report_url="not a URL"),
-        _filing(filing_date=date(2026, 8, 4), report_url="https://example.com/old"),
-        _filing(report_date=date(2026, 6, 30)),
+        _filing(filing_date=date(2026, 8, 3), report_url="https://example.com/old"),
+        _filing(filing_date="2026-08-04T00:00:00Z", report_url="https://example.com/early"),
+        _filing(filing_date=date(2026, 8, 4), report_date=date(2026, 6, 30),
+                primary_doc_description="Quarterly report"),
     ]
     result = _fetch(obb, fetch_filings=True)
     assert result.status == "success"
     assert [call.kwargs["symbol"] for call in filings.call_args_list] == ["AAPL", "NVDA"]
     assert all(call.kwargs["provider"] == "sec" for call in filings.call_args_list)
     item, = result.items  # Same URL and route from both symbols.
-    assert item.published_at == datetime(2026, 8, 5, tzinfo=timezone.utc)
+    assert item.published_at == datetime(2026, 8, 4, tzinfo=timezone.utc)
+    assert item.content == "Quarterly report\nReporting period end: 2026-06-30"
     assert "10-Q" in item.title and "AAPL" in item.title
     assert item.metadata["symbols"] == ["AAPL"]
     assert item.metadata["provider"] == "sec"
@@ -406,8 +409,11 @@ def test_filings_failure_preserves_news_and_other_symbols():
 def test_news_failure_preserves_filings():
     obb = MagicMock()
     obb.news.company.side_effect = RuntimeError("news unavailable")
-    obb.equity.fundamental.filings.return_value.results = [_filing()]
+    obb.equity.fundamental.filings.return_value.results = [
+        _filing(filing_date="2026-08-04", report_type="8-K", items="2.02,9.01")
+    ]
     result = _fetch(obb, fetch_filings=True)
     assert result.status == "partial_failure"
     assert "megacaps" in result.failures
-    assert len(result.items) == 1
+    item, = result.items
+    assert item.content == "Filing items: 2.02,9.01"

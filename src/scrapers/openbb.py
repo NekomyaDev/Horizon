@@ -154,12 +154,8 @@ class OpenBBScraper(BaseScraper):
         items = []
         for row in getattr(response, "results", None) or []:
             url = self._coerce_url(getattr(row, "report_url", None))
-            # report_date is the fiscal period end, often months before publication.
-            filed = getattr(row, "filing_date", None)
-            if isinstance(filed, date) and not isinstance(filed, datetime):
-                filed = datetime.combine(filed, time.min, tzinfo=timezone.utc)
-            published = self._coerce_datetime(filed)
-            if not url or published is None or published <= since_utc:
+            published = self._filing_time(getattr(row, "filing_date", None), since_utc)
+            if not url or published is None:
                 continue
             form = getattr(row, "report_type", None) or "filing"
             metadata = {"watchlist": watchlist.name, "provider": provider, "symbols": [symbol]}
@@ -171,7 +167,7 @@ class OpenBBScraper(BaseScraper):
                     source_type=self.SOURCE_TYPE,
                     title=f"{symbol} {form} ({published.date()})",
                     url=url,
-                    content=getattr(row, "primary_doc_description", None),
+                    content=self._filing_content(row),
                     author=symbol,
                     published_at=published,
                     profile=watchlist.profile,
@@ -180,6 +176,33 @@ class OpenBBScraper(BaseScraper):
             except ValidationError as exc:
                 logger.warning("Skipping invalid OpenBB filing %s: %s", url, exc)
         return items
+
+    @classmethod
+    def _filing_time(cls, filed: Any, since: datetime) -> Optional[datetime]:
+        """Keep overlapping filing days; midnight is for display and stable IDs only."""
+        if isinstance(filed, str):
+            try:
+                filed = date.fromisoformat(filed)
+            except ValueError:
+                pass  # May be a full timestamp.
+        if isinstance(filed, date) and not isinstance(filed, datetime):
+            if filed < since.date():
+                return None
+            return datetime.combine(filed, time.min, tzinfo=timezone.utc)
+        published = cls._coerce_datetime(filed)
+        return published if published and published > since else None
+
+    @staticmethod
+    def _filing_content(row: Any) -> Optional[str]:
+        parts = []
+        if description := getattr(row, "primary_doc_description", None):
+            parts.append(str(description))
+        # The fiscal period end is context, not the publication date.
+        if period := getattr(row, "report_date", None):
+            parts.append(f"Reporting period end: {period}")
+        if items := getattr(row, "items", None):
+            parts.append(f"Filing items: {items}")
+        return "\n".join(parts) or None
 
     def _raw_to_item(
         self,
