@@ -346,7 +346,7 @@ class HackerNewsConfig(BaseModel):
     """Hacker News configuration."""
 
     enabled: bool = True
-    fetch_top_stories: int = 30
+    fetch_top_stories: int = Field(default=30, ge=0)
     min_score: int = 100
     category: Optional[str] = None
     profile: ProfileRoute = None
@@ -444,7 +444,7 @@ class TelegramChannelConfig(BaseModel):
 
     channel: str  # channel username, e.g. "zaihuapd"
     enabled: bool = True
-    fetch_limit: int = 20
+    fetch_limit: int = Field(default=20, gt=0)
     category: Optional[str] = None
     profile: ProfileRoute = None
 
@@ -467,7 +467,7 @@ class TwitterConfig(BaseModel):
     """
 
     enabled: bool = True
-    mode: str = "apify"  # "apify" or "playwright"
+    mode: Literal["apify", "playwright"] = "apify"
     users: List[str] = Field(default_factory=list)
     keywords: List[str] = Field(default_factory=list)
     fetch_limit: int = 10
