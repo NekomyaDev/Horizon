@@ -254,17 +254,20 @@ class TwitterPlaywrightScraper(BaseScraper):
         """Scrape a single user's tweets via GraphQL interception."""
         page = await ctx.new_page()
         graphql_tweets: list[dict] = []
+        timeline_loaded = False
 
         async def handle_response(response):
-            if "UserTweets" not in response.url and "UserByScreenName" not in response.url:
+            nonlocal timeline_loaded
+            if "UserTweets" not in response.url:
                 return
             try:
                 data = await response.json()
 
                 def extract_tweets(obj):
                     if isinstance(obj, dict):
-                        if obj.get("rest_id") and obj.get("legacy"):
-                            legacy = obj["legacy"]
+                        legacy = obj.get("legacy")
+                        # Accounts and link cards also have these two fields, but no post text.
+                        if obj.get("rest_id") and isinstance(legacy, dict) and legacy.get("full_text"):
                             media_entities = (
                                 legacy.get("extended_entities", {}).get("media", [])
                                 or legacy.get("entities", {}).get("media", [])
@@ -290,16 +293,20 @@ class TwitterPlaywrightScraper(BaseScraper):
                             except (ValueError, TypeError):
                                 tweet["datetime"] = tweet["datetime_raw"]
                             graphql_tweets.append(tweet)
+                            return
+                        for key, v in obj.items():
                             # Nested quote/retweet records belong to other authors,
                             # not separate posts by the requested timeline owner.
-                            return
-                        for v in obj.values():
-                            extract_tweets(v)
+                            if key not in ("quoted_status_result", "retweeted_status_result"):
+                                extract_tweets(v)
                     elif isinstance(obj, list):
                         for item in obj:
                             extract_tweets(item)
 
                 extract_tweets(data)
+                result = ((data.get("data") or {}).get("user") or {}).get("result") or {}
+                if not data.get("errors") and (result.get("timeline") or result.get("timeline_v2")):
+                    timeline_loaded = True
             except Exception as exc:
                 logger.debug("GraphQL parse error: %s", exc)
 
@@ -392,7 +399,7 @@ class TwitterPlaywrightScraper(BaseScraper):
                 if at_bottom and (asyncio.get_event_loop().time() - start_time) > 20:
                     break
 
-            if not graphql_tweets:
+            if not graphql_tweets and not timeline_loaded:
                 logger.warning("  -> @%s: no GraphQL data intercepted (cookie or page issue)", username)
                 return None
             return []
