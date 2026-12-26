@@ -7,10 +7,10 @@ import re
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import List, Optional
-from urllib.parse import urlsplit
 
 import httpx
 from bs4 import BeautifulSoup
+from pydantic import HttpUrl, ValidationError
 
 from .base import BaseScraper, FetchResult
 from .. import __version__
@@ -144,15 +144,12 @@ class TelegramScraper(BaseScraper):
         msg_url = f"{TELEGRAM_LINK_BASE}/{channel}/{msg_id}"
         canonical_url = msg_url
         for a in text_el.find_all("a", href=True):
-            href = a["href"]
             try:
-                parsed = urlsplit(href)
-            except ValueError:
+                link = HttpUrl(a["href"])
+            except ValidationError:
                 continue
-            if parsed.scheme in {"http", "https"} and parsed.hostname not in {
-                "t.me", "telegram.me", "telegram.dog",
-            } and parsed.hostname:
-                canonical_url = href
+            if link.host not in {"t.me", "telegram.me", "telegram.dog"}:
+                canonical_url = link
                 break
 
         return ContentItem(
