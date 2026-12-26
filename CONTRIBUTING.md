@@ -11,6 +11,18 @@ You can contribute in more than one way:
 - Contribute reusable processing profiles for new content domains
 - Share valuable news sources with the community through the website
 
+## Reporting bugs
+
+Describe the workflow, what went wrong for the user, and how you found the
+problem. Include the smallest steps or input that reproduce it. A production
+incident isn't required: if you use a mock, explain how the input can arise
+in supported use, for example by linking to an upstream API contract.
+
+AI-assisted reports are welcome. Please verify the behavior yourself and
+distinguish what you observed from what you inferred. We may close reports
+as **not planned** if they only demonstrate a hypothetical state with no
+clear impact on users. New evidence is welcome on the original issue.
+
 ## Code Contributions
 
 If you want to contribute code or docs:

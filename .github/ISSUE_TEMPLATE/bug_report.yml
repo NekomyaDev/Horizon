@@ -1,0 +1,57 @@
+name: Bug report
+description: Something is broken or behaves differently from the docs
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Redact API keys, tokens, cookies, passwords, webhook URLs, and chat IDs.
+        AI-assisted reports are welcome. Please distinguish observations from assumptions.
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Real-world scenario
+      description: What were you trying to do? For simulated inputs, explain how they can occur in supported use.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: User impact
+      description: What happened, what did you expect, and how does the difference affect users?
+    validations:
+      required: true
+  - type: input
+    id: discovery
+    attributes:
+      label: Discovery method
+      description: How did you find and verify this? Examples include daily use, manual review, automated tests, or AI-assisted analysis.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include exact commands and minimal redacted configuration or input. Identify any mocks.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        Horizon commit or image tag:
+        Install method / Python / OS:
+        Affected area:
+        AI provider, model, and output languages (if relevant):
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Include the first error and any warnings immediately before it.
+      render: text
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Workarounds, related issues, or whether this also happens on a clean main.
