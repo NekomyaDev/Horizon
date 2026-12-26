@@ -3,7 +3,7 @@ name: Deploy Docs
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'skills/horizon/**', 'LICENSE', '.github/workflows/deploy-docs.yml']
+    paths: ['docs/**', 'skills/horizon/**', 'LICENSE', 'scripts/pages-language-index.sh', '.github/workflows/deploy-docs.yml']
   workflow_dispatch:
 
 jobs:
@@ -23,6 +23,9 @@ jobs:
           mkdir -p docs/downloads
           git archive --format=zip --prefix=horizon/ --add-file=LICENSE \
             --output=docs/downloads/horizon-skill.zip HEAD:skills/horizon
+
+      - name: Prepare monthly language indexes
+        run: bash scripts/pages-language-index.sh --include-published
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
