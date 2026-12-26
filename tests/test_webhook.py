@@ -1488,7 +1488,9 @@ def notify(monkeypatch):
 
 
 class TestHTTPStatusHandling:
-    @pytest.mark.parametrize("body", ['{"code":0,"msg":"ok"}', "OK", '[{"id": 123}]', '"accepted"', "null"])
+    @pytest.mark.parametrize("body", [
+        '{"code":0,"msg":"ok"}', '{"code":200,"message":"success"}', "OK", '[{"id": 123}]', '"accepted"', "null",
+    ])
     def test_2xx_success(self, notify, body):
         mime = "text/plain" if body == "OK" else "application/json"
         result, printed = notify(httpx.Response(200, text=body, headers={"Content-Type": mime}))
@@ -1499,6 +1501,7 @@ class TestHTTPStatusHandling:
 
     @pytest.mark.parametrize("body,platform,detail", [
         ({"code": 19001, "msg": "invalid token"}, "Feishu/Lark", "19001"),
+        ({"code": 400, "message": "device key is empty"}, "Feishu/Lark", "400"),
         ({"errcode": 400, "errmsg": "invalid token"}, "DingTalk", "errcode=400"),
         ({"ok": False, "error": "invalid_token"}, "Slack/Discord", "invalid_token"),
     ])

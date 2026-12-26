@@ -588,7 +588,8 @@ class WebhookNotifier:
 
         Checked patterns:
         - WeCom: {"errcode": non-zero, "errmsg": "..."}
-        - Feishu/Lark: {"code": non-zero, "msg": "..."} or {"StatusCode": non-zero}
+        - Feishu/Lark: {"code": non-zero, "msg": "..."} or {"StatusCode": non-zero};
+          code 200 is a success for generic webhooks
         - DingTalk: {"errcode": non-zero, "errmsg": "..."}
         - Slack/Discord: {"ok": false}
         """
@@ -604,7 +605,9 @@ class WebhookNotifier:
 
         if platform in ("feishu", "lark") or check_all:
             code = data.get("code") or data.get("StatusCode")
-            if code is not None and code != 0:
+            # Services outside Feishu, such as Bark, answer {"code": 200} on success.
+            accepted = (None, 0, 200) if check_all else (None, 0)
+            if code not in accepted:
                 msg = data.get("msg") or data.get("StatusMessage") or ""
                 return f"Feishu/Lark error (code={code}): {msg}"
 
