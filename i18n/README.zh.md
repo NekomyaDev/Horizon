@@ -4,12 +4,8 @@
 
 <p><strong>你只需享受新闻，剩下交给 Horizon。</strong></p>
 
-<a href="https://trendshift.io/repositories/22864?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-22864" target="_blank" rel="noopener noreferrer">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/22864?theme=dark"/>
-    <img src="https://trendshift.io/api/badge/repositories/22864" alt="Thysrael/Horizon | Trendshift" width="250" height="55"/>
-  </picture>
-</a>
+<a href="https://trendshift.io/repositories/22864?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-22864" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/22864?theme=dark"/><img src="https://trendshift.io/api/badge/repositories/22864" alt="Thysrael/Horizon | Trendshift" width="250" height="55"/></picture></a>
+<a href="https://trendoday.com/github/trending/weekly/2026/12/28?entry=%2FThysrael%2FHorizon#entry-%2FThysrael%2FHorizon" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trendoday.com/badge/github/repo/thysrael/horizon.svg?v=rank-history-4&amp;source=github-trending-weekly&amp;date=2026-12-28&amp;theme=dark"/><img src="https://trendoday.com/badge/github/repo/thysrael/horizon.svg?v=rank-history-4&amp;source=github-trending-weekly&amp;date=2026-12-28" alt="GitHub Trending 周榜第 1 名 · 2026-12-28" width="264" height="54"/></picture></a>
 <a href="https://hellogithub.com/repository/Thysrael/Horizon" target="_blank"><img src="https://abroad.hellogithub.com/v1/widgets/recommend.svg?rid=7a4b606e28e4477998d35851cf4fdddf&claim_uid=rtjnLkYT7ziQJUG" alt="Featured｜HelloGitHub" style="width: 250px; height: 54px;" width="250" height="54" /></a>
 <br>
 
@@ -84,6 +80,7 @@
 ## 版本亮点
 
 <!-- whats-new:start -->
+- **[v2.1.0: 新增 Bluesky 和 GitHub Trending 信息源，支持企业微信推送](https://github.com/Thysrael/Horizon/releases/tag/v2.1.0)**
 - **[v2.0.0: Custom Profiles](https://github.com/Thysrael/Horizon/releases/tag/v2.0.0)**
 <!-- whats-new:end -->
 
@@ -268,7 +265,7 @@ cp data/config.example.json data/config.json  # 自定义信息源
 }
 ```
 
-- `api_key_env` 填写的是**环境变量名**而非密钥本身，真实密钥写在 `.env` 中（例如 `OPENAI_API_KEY=sk-your-key`；使用 Gemini 时可配 `"provider": "gemini"`、`"model": "gemini-2.0-flash"`、`"api_key_env": "GOOGLE_API_KEY"`）。
+- `api_key_env` 填写的是**环境变量名**而非密钥本身，真实密钥写在 `.env` 中（例如 `OPENAI_API_KEY=sk-your-key`；使用 Gemini 时可配 `"provider": "gemini"`、`"model": "gemini-3.6-flash"`、`"api_key_env": "GOOGLE_API_KEY"`）。
 - `data/config.json` 中的任意字符串均可通过 `${VAR_NAME}` 引用环境变量（适用于 `ai.base_url`、私有 RSS 链接、Webhook 地址或自定义请求头）。
 - 信息源显式指定 `"profile"` 时直接使用该 Profile；省略或设为 `"auto"` 时在全部 Profile 中自动匹配；设为 `["tech-news", "finance-news"]` 等数组时仅在候选项中匹配。
 
@@ -329,12 +326,24 @@ Horizon 是一个业余时间维护的开源项目。如果你愿意支持这个
 
 欢迎加入 Horizon 用户与开发交流群，分享信息源、交流 Profile，或讨论部署和开发。
 
-<p align="center">
-  <img src="../assets/qq-group.png" alt="Horizon QQ 群 1106121909 的入群二维码" width="240" height="240" />
-  <br />
-  <strong>QQ 群号：1106121909</strong><br />
-  使用 QQ 扫码，或搜索群号加入。
-</p>
+<table align="center">
+  <tr>
+    <td align="center">
+      <strong>1 群（已满）</strong><br />
+      <img src="../assets/qq-group.png" alt="Horizon QQ 群 1106121909 的入群二维码" width="240" height="240" />
+      <br />
+      <strong>QQ 群号：1106121909</strong>
+    </td>
+    <td align="center">
+      <strong>2 群（欢迎加入）</strong><br />
+      <img src="../assets/qq-group-2.png" alt="Horizon QQ 群 1139539935 的入群二维码" width="240" height="240" />
+      <br />
+      <strong>QQ 群号：1139539935</strong>
+    </td>
+  </tr>
+</table>
+
+<p align="center">请用 QQ 扫描 2 群二维码，或搜索群号 1139539935 加入。</p>
 
 ### 社区项目
 
