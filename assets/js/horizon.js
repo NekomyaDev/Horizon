@@ -34,7 +34,7 @@
       }
 
       // Source line: pattern like "source · site · date"
-      if (/^(rss|reddit|github|hackernews|hn|telegram|twitter|openbb|ossinsight|gdelt|google_news)\s*·/i.test(text)) {
+      if (/^(rss|reddit|github|hackernews|hn|telegram|twitter|bluesky|mastodon|openbb|ossinsight|gdelt|google_news)\s*·/i.test(text)) {
         p.classList.add('source-line');
         return;
       }
@@ -131,6 +131,12 @@
     });
 
     apply(current);
+    if (!sections.length) {
+      // A cached digest can still show the language selected just before navigation.
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) apply(current);
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
