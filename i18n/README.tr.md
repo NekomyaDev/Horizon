@@ -58,8 +58,8 @@
 <img src="../assets/terminal_log.png" alt="Terminal Çıktısı" />
 </td>
 <td width="50%" valign="top">
-<p align="center"><strong>Feishu Bildirimi</strong></p>
-<img src="../assets/feishu_en.png" alt="Feishu Bildirimi" />
+<p align="center"><strong>WeChat Gönderimi</strong></p>
+<img src="../assets/wechat.jpg" alt="WeChat'te Horizon özet başlığı, genel bakış ve detaylar" />
 </td>
 </tr>
 <tr>
@@ -68,8 +68,8 @@
 <img src="../assets/email.png" alt="E-posta Gönderimi" />
 </td>
 <td width="50%" valign="top">
-<p align="center"><strong>WeChat Gönderimi</strong></p>
-<img src="../assets/wechat.jpg" alt="WeChat'te Horizon özet başlığı, genel bakış ve detaylar" />
+<p align="center"><strong>Feishu Bildirimi</strong></p>
+<img src="../assets/feishu_en.png" alt="Feishu Bildirimi" />
 </td>
 </tr>
 </table>
@@ -78,6 +78,7 @@
 ## Yenilikler
 
 <!-- whats-new:start -->
+- **[v2.2.0: Zhihu, Reddit, Mastodon & Smarter Content Filtering](https://github.com/Thysrael/Horizon/releases/tag/v2.2.0)**
 - **[v2.1.0: Bluesky, GitHub Trending ve WeCom ile teslimat](https://github.com/Thysrael/Horizon/releases/tag/v2.1.0)**
 - **[v2.0.0: Özel Profiller (Custom Profiles)](https://github.com/Thysrael/Horizon/releases/tag/v2.0.0)**
 <!-- whats-new:end -->
@@ -113,7 +114,7 @@ Bir kaynağı bir profile sabitleyin, bir aday listesi geçin veya yapay zekanı
 
 ## Nasıl Çalışır?
 
-![Horizon mimarisi: on kaynak, geçmiş ve web arama araçlarıyla profil güdümlü bir boru hattını besler; Markdown, Pages, e-posta, WeChat ve webhook'lara teslim eder.](../assets/architecture.svg)
+![Horizon mimarisi: Zhihu ve diğer kaynaklardan gelen içerikler profillere göre işlenir, geçmiş ve web aramalarıyla zenginleştirilir ve Markdown, Pages, e-posta, WeChat, WeCom ve webhook'larla iletilir.](../assets/architecture.svg)
 
 **Profiller editoryal yaklaşımı tanımlar; `config.json` kişisel tercihlerinizi tutar.** Toplanan her öğe bir profile yönlendirilir; puanlama, eşik filtreleme, konu tekilleştirme ve kota dengelemeden geçer, ardından profile göre gruplanmış yerelleştirilmiş bloklara zenginleştirilir. Tüm boru hattını CLI üzerinden çalıştırın veya [MCP](../../src/mcp/README.md) ([istemci kurulumu](../../src/mcp/integration.md)) aracılığıyla bir yapay zeka asistanından tekil aşamaları çağırın.
 
@@ -124,9 +125,11 @@ Bir kaynağı bir profile sabitleyin, bir aday listesi geçin veya yapay zekanı
 | **Hacker News** | Puana göre en iyi hikayeler | Evet (ilk N yorum) |
 | **RSS / Atom** | Herhangi bir RSS veya Atom akışı (isteğe bağlı tam metin çıkarımıyla) | — |
 | **Reddit** | Subreddit'ler + kullanıcı gönderileri | Evet (ilk N yorum) |
+| **[Zhihu](../configuration.md#zhihu)** | Popüler içerikler ve anahtar kelimeyle makale ve yanıt araması | Arama sonuçlarındaki öne çıkan yorumlar |
 | **Telegram** | Herkese açık kanal mesajları | — |
 | **Twitter / X** | Kullanıcı zaman tünelleri (Apify veya [Playwright](../twitter-cookies.md)); anahtar kelime aramaları (yalnızca Apify) | İlk N yanıt (yalnızca Apify) |
 | **Bluesky** | Herkese açık kullanıcı akışları ve anahtar kelime araması (giriş gerekmez) | — |
+| **Mastodon** | Herkese açık hesap ve etiket akışları | — |
 | **GitHub** | Kullanıcı olayları, depo sürümleri ve Trending | — |
 | **OpenBB** | İzleme listesi/sağlayıcıya göre finansal şirket haberleri | — |
 | **GDELT** | Bir arama sorgusuyla eşleşen haberler | — |
@@ -139,7 +142,7 @@ Bir kaynağı bir profile sabitleyin, bir aday listesi geçin veya yapay zekanı
 | **Markdown Arşivi** | Yerelleştirilmiş günlük özetleri `data/summaries/` dizinine yazar |
 | **GitHub Pages Günlük Sitesi** | Üretilen Markdown'ı `docs/` içine kopyalar; böylece GitHub Pages günlük güncellenen bir özet sitesi yayımlar |
 | **E-posta Aboneliği** | Abonelere özet gönderir ve SMTP/IMAP üzerinden abone olma/abonelikten çıkma e-postalarını yönetir |
-| **Webhook Bildirimi** | Feishu/Lark, DingTalk, Slack, Discord veya özel uç noktalara başarı/hata kartları gönderir |
+| **Webhook Bildirimi** | Feishu/Lark, DingTalk, [WeCom](../configuration.md#wecom-group-robot), Slack, Discord veya özel uç noktalara bildirim gönderir |
 | **WeChat Bildirimi** | QR girişi ve sizden gelen ilk mesajın ardından iLink Bot üzerinden özetleri iletir (WeChat yanıt sınırları geçerlidir) |
 
 ## Hızlı Başlangıç
